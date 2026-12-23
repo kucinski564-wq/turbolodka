@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "pl.turbolodka.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["BoatMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

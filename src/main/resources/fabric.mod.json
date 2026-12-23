@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "turbolodka",
+  "version": "1.0.0",
+  "name": "Turbo Lodka",
+  "description": "Bardzo szybka lodka na lodzie.",
+  "environment": "*",
+  "mixins": ["turbolodka.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.4" }
+}
