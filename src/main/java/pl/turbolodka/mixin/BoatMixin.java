@@ -16,11 +16,10 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import pl.turbolodka.SpeedScreen;
 
 @Mixin(AbstractBoatEntity.class)
 public abstract class BoatMixin {
-    // Predkosci w blokach na tick (20 tickow = 1 sekunda)
-    @Unique private static final double MAX_SPEED = 8.0;     // 160 blokow/s
     @Unique private static final double ACCELERATION = 0.25; // przyspieszenie
 
     @Unique private static boolean turboOn = false;
@@ -34,10 +33,12 @@ public abstract class BoatMixin {
         Entity boat = (Entity) (Object) this;
         if (!boat.hasPassengers()) return;
 
-        // klawisz Y wlacza i wylacza turbo (nie dziala przy otwartym czacie)
         MinecraftClient client = MinecraftClient.getInstance();
-        boolean yPressed = client.currentScreen == null
-                && InputUtil.isKeyPressed(client.getWindow().getHandle(), GLFW.GLFW_KEY_Y);
+        long window = client.getWindow().getHandle();
+        boolean noScreen = client.currentScreen == null;
+
+        // Y - turbo wl/wyl
+        boolean yPressed = noScreen && InputUtil.isKeyPressed(window, GLFW.GLFW_KEY_Y);
         if (yPressed && !yWasPressed) {
             turboOn = !turboOn;
             if (boat.getControllingPassenger() instanceof PlayerEntity player) {
@@ -45,6 +46,12 @@ public abstract class BoatMixin {
             }
         }
         yWasPressed = yPressed;
+
+        // U - menu predkosci
+        if (noScreen && InputUtil.isKeyPressed(window, GLFW.GLFW_KEY_U)) {
+            client.setScreen(new SpeedScreen());
+        }
+
         if (!turboOn) return;
 
         BlockPos below = BlockPos.ofFloored(boat.getX(), boat.getY() - 0.1, boat.getZ());
@@ -54,7 +61,7 @@ public abstract class BoatMixin {
         double speed = Math.hypot(v.x, v.z);
 
         if (pressingForward) {
-            double newSpeed = Math.min(speed + ACCELERATION, MAX_SPEED);
+            double newSpeed = Math.min(speed + ACCELERATION, SpeedScreen.speed / 20.0);
             double yaw = Math.toRadians(boat.getYaw());
             boat.setVelocity(-Math.sin(yaw) * newSpeed, v.y, Math.cos(yaw) * newSpeed);
         } else if (pressingBack) {
